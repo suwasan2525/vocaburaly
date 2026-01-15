@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary Trainer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.app{
+  background:#ffffff;
+  width:360px;
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+}
+h2{
+  text-align:center;
+  margin:0 0 10px;
+  color:#4a4a4a;
+}
+.word{
+  text-align:center;
+  font-size:30px;
+  font-weight:700;
+  margin:25px 0;
+  color:#333;
+}
+.answer{
+  text-align:center;
+  font-size:20px;
+  color:#e74c3c;
+  margin-bottom:15px;
+  display:none;
+}
+.buttons{
+  display:flex;
+  gap:10px;
+}
+button{
+  flex:1;
+  border:none;
+  border-radius:12px;
+  padding:12px 0;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+}
+.know{ background:#2ecc71; color:#fff; }
+.dont{ background:#e74c3c; color:#fff; }
+.nav{
+  display:flex;
+  gap:8px;
+  margin-top:15px;
+}
+.nav button{
+  background:#f1f1f1;
+  color:#333;
+  font-size:14px;
+}
+.stats{
+  text-align:center;
+  margin-top:12px;
+  font-size:14px;
+  color:#555;
+}
+.timer{
+  text-align:center;
+  font-size:13px;
+  margin-top:5px;
+  color:#777;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h2>Vocabulary Trainer</h2>
+  <div class="word" id="word">กดรีใหม่เพื่อเริ่ม</div>
+  <div class="answer" id="answer"></div>
+
+  <div class="buttons">
+    <button class="know" onclick="answerWord('know')">รู้</button>
+    <button class="dont" onclick="answerWord('dont')">ไม่รู้</button>
+  </div>
+
+  <div class="nav">
+    <button onclick="prev()">ย้อนกลับ</button>
+    <button onclick="next()">ถัดไป</button>
+    <button onclick="reset()">รีใหม่</button>
+  </div>
+
+  <div class="stats" id="stats">รู้: 0 | ไม่รู้: 0</div>
+  <div class="timer" id="timer">เวลา: 0 วิ</div>
+</div>
+
+<script>
+const vocab = [
+ {en:"revenue",th:"รายได้"},
+ {en:"profit",th:"กำไร"},
+ {en:"cost",th:"ต้นทุน"},
+ {en:"asset",th:"สินทรัพย์"},
+ {en:"liability",th:"หนี้สิน"},
+ {en:"equity",th:"ส่วนของผู้ถือหุ้น"},
+ {en:"market",th:"ตลาด"},
+ {en:"demand",th:"อุปสงค์"},
+ {en:"supply",th:"อุปทาน"},
+ {en:"ROI",th:"ผลตอบแทนจากการลงทุน"}
+];
+
+let order=[], index=0;
+let answers=[];
+let know=0, dont=0;
+let sec=0, timer;
+
+function shuffle(){
+  order=[...vocab].sort(()=>Math.random()-0.5);
+  answers=new Array(order.length).fill(null);
+}
+
+function show(){
+  document.getElementById("word").innerText = order[index].en;
+  document.getElementById("answer").style.display="none";
+  if(answers[index]==="dont"){
+    document.getElementById("answer").innerText = order[index].th;
+    document.getElementById("answer").style.display="block";
+  }
+}
+
+function recount(){
+  know=0; dont=0;
+  answers.forEach(a=>{
+    if(a==="know") know++;
+    if(a==="dont") dont++;
+  });
+  document.getElementById("stats").innerText = `รู้: ${know} | ไม่รู้: ${dont}`;
+}
+
+function answerWord(type){
+  answers[index]=type;
+  if(type==="dont"){
+    document.getElementById("answer").innerText = order[index].th;
+    document.getElementById("answer").style.display="block";
+  }else{
+    document.getElementById("answer").style.display="none";
+  }
+  recount();
+}
+
+function next(){ if(index<order.length-1){ index++; show(); } }
+function prev(){ if(index>0){ index--; show(); } }
+
+function reset(){
+  shuffle();
+  index=0;
+  sec=0;
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    sec++;
+    document.getElementById("timer").innerText=`เวลา: ${sec} วิ`;
+  },1000);
+  recount();
+  show();
+}
+
+shuffle();
+</script>
+</body>
+</html>
